@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hangman 100 Level</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Google+Sans&display=swap');
+    body {
+      font-family: 'Google Sans', sans-serif;
+      background: #f0f0f0;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    #menu, #game, #result { display: none; }
+    .level-btn { margin: 4px; padding: 8px 16px; font-size: 14px; }
+    .locked { background: #ccc; color: #666; border: none; }
+    .unlocked { background: #4caf50; color: white; cursor: pointer; border: none; }
+    #word { letter-spacing: 6px; font-size: 24px; margin-top: 20px; }
+    #keyboard button {
+      font-size: 18px;
+      padding: 8px;
+      margin: 3px;
+      width: 40px;
+    }
+    #drawing {
+      width: 120px;
+      height: 160px;
+      margin: auto;
+    }
+    #coin { font-size: 18px; margin-top: 10px; }
+    #clueBox { font-size: 18px; margin: 10px 0; }
+    canvas { background: #fff; border: 1px solid #aaa; }
+  </style>
+</head>
+<body>
+
+<h1>🎯 Hangman 100 Level</h1>
+<div id="coin">Koin: 0</div>
+
+<div id="menu"></div>
+<div id="game">
+  <div id="clueBox"></div>
+  <div id="word"></div>
+  <div id="drawing"><canvas id="canvas" width="120" height="160"></canvas></div>
+  <div id="keyboard"></div>
+  <button onclick="buyHint()">Beli 1 Huruf (5 Koin)</button>
+</div>
+
+<div id="result">
+  <h2 id="resultText"></h2>
+  <p id="answerReveal"></p>
+  <button onclick="nextLevel()">Lanjut</button>
+  <button onclick="goMenu()">Menu</button>
+</div>
+
+<script>
+const hangmanData = [
+  { word: "komputer", clue: "Alat untuk menghitung dan memproses data" },
+  { word: "angin", clue: "Udara yang bergerak" },
+  { word: "matahari", clue: "Sumber cahaya utama di siang hari" },
+  { word: "internet", clue: "Jaringan global yang menghubungkan komputer" },
+  { word: "sekolah", clue: "Tempat belajar anak-anak" },
+  { word: "kereta", clue: "Kendaraan panjang di rel" },
+  { word: "ikan", clue: "Hewan yang hidup di air" },
+  { word: "pohon", clue: "Tumbuhan tinggi dengan batang kayu" },
+  { word: "layar", clue: "Bagian tampilan dari monitor" },
+  { word: "buku", clue: "Tempat kumpulan tulisan atau cerita" },
+  { word: "pensil", clue: "Alat untuk menulis atau menggambar" },
+  { word: "mobil", clue: "Kendaraan beroda empat" },
+  { word: "lampu", clue: "Sumber cahaya buatan" },
+  { word: "rumah", clue: "Tempat tinggal manusia" },
+  { word: "meja", clue: "Permukaan datar untuk bekerja atau makan" },
+  { word: "kursi", clue: "Tempat duduk" },
+  { word: "televisi", clue: "Alat untuk menonton acara atau film" },
+  { word: "radio", clue: "Alat untuk mendengar siaran suara" },
+  { word: "sepeda", clue: "Kendaraan dengan dua roda" },
+  { word: "tas", clue: "Tempat menyimpan barang bawaan" },
+  { word: "kertas", clue: "Media untuk menulis atau menggambar" },
+  { word: "keyboard", clue: "Alat ketik pada komputer" },
+  { word: "mouse", clue: "Alat navigasi komputer" },
+  { word: "printer", clue: "Alat untuk mencetak dokumen" },
+  { word: "kamera", clue: "Alat untuk mengambil gambar" },
+  { word: "foto", clue: "Gambar hasil jepretan kamera" },
+  { word: "roti", clue: "Makanan dari tepung yang dipanggang" },
+  { word: "teh", clue: "Minuman dari daun yang diseduh" },
+  { word: "kopi", clue: "Minuman dari biji yang diseduh" },
+  { word: "air", clue: "Zat cair yang dibutuhkan semua makhluk hidup" },
+  { word: "api", clue: "Sumber panas dan cahaya dari pembakaran" },
+  { word: "awan", clue: "Kumpulan uap air di langit" },
+  { word: "hujan", clue: "Air yang turun dari langit" },
+  { word: "salju", clue: "Air beku yang turun dari langit" },
+  { word: "bulan", clue: "Satelit alami bumi" },
+  { word: "bintang", clue: "Benda langit yang memancarkan cahaya" },
+  { word: "planet", clue: "Benda langit yang mengelilingi matahari" },
+  { word: "bumi", clue: "Tempat tinggal kita" },
+  { word: "laut", clue: "Air asin yang sangat luas" },
+  { word: "sungai", clue: "Aliran air alami di daratan" },
+  { word: "danau", clue: "Kumpulan air di cekungan besar" },
+  { word: "gunung", clue: "Permukaan bumi yang menjulang tinggi" },
+  { word: "lembah", clue: "Daerah rendah di antara gunung" },
+  { word: "padang", clue: "Daerah terbuka luas" },
+  { word: "hutan", clue: "Wilayah dengan banyak pepohonan" },
+  { word: "binatang", clue: "Makhluk hidup yang bisa bergerak sendiri" },
+  { word: "manusia", clue: "Makhluk hidup yang berpikir" },
+  { word: "teman", clue: "Orang yang dekat dan akrab" },
+  { word: "guru", clue: "Orang yang mengajar di sekolah" },
+  { word: "dokter", clue: "Orang yang merawat orang sakit" },
+  { word: "petani", clue: "Orang yang bekerja di ladang atau sawah" },
+  { word: "nelayan", clue: "Orang yang mencari ikan di laut" },
+  { word: "polisi", clue: "Penjaga keamanan dan penegak hukum" },
+  { word: "pilot", clue: "Pengemudi pesawat" },
+  { word: "kapal", clue: "Kendaraan besar di laut" },
+  { word: "bandara", clue: "Tempat pesawat lepas landas dan mendarat" },
+  { word: "stasiun", clue: "Tempat naik turun kereta" },
+  { word: "terminal", clue: "Tempat naik turun bus" },
+  { word: "pasar", clue: "Tempat jual beli barang" },
+  { word: "toko", clue: "Tempat menjual barang dagangan" },
+  { word: "mal", clue: "Tempat belanja modern dan besar" },
+  { word: "bioskop", clue: "Tempat menonton film" },
+  { word: "pantai", clue: "Tempat bertemu daratan dan laut" },
+  { word: "wisata", clue: "Kegiatan bepergian untuk rekreasi" },
+  { word: "hotel", clue: "Tempat menginap sementara" },
+  { word: "restoran", clue: "Tempat makan dan minum" },
+  { word: "kafe", clue: "Tempat nongkrong dan minum kopi" },
+];
+
+const levels = [...hangmanData];
+while (levels.length < 100) {
+  levels.push({ word: "kata" + levels.length, clue: "Clue ke-" + levels.length });
+}
+
+let level = parseInt(localStorage.getItem("level") || "1");
+let coins = parseInt(localStorage.getItem("coins") || "0");
+let opened = JSON.parse(localStorage.getItem("opened") || "[1,2]");
+let answer = "", clue = "", guess = [], wrong = 0;
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function drawStickman(wrong) {
+  ctx.clearRect(0, 0, 120, 160);
+  ctx.beginPath();
+  ctx.moveTo(10,150); ctx.lineTo(110,150); // ground
+  ctx.moveTo(60,150); ctx.lineTo(60,20);   // vertical
+  ctx.lineTo(90,20);                       // top
+  ctx.lineTo(90,40);                       // rope
+  if(wrong>0) ctx.arc(90,50,10,0,Math.PI*2); // head
+  if(wrong>1) { ctx.moveTo(90,60); ctx.lineTo(90,90); }
+  if(wrong>2) { ctx.moveTo(90,70); ctx.lineTo(75,85); }
+  if(wrong>3) { ctx.moveTo(90,70); ctx.lineTo(105,85); }
+  if(wrong>4) { ctx.moveTo(90,90); ctx.lineTo(75,115); }
+  if(wrong>5) { ctx.moveTo(90,90); ctx.lineTo(105,115); }
+  ctx.stroke();
+}
+
+function showMenu() {
+  document.getElementById("menu").innerHTML = "";
+  for (let i = 1; i <= 100; i++) {
+    let btn = document.createElement("button");
+    btn.innerText = "Level " + i;
+    btn.className = opened.includes(i) ? "level-btn unlocked" : "level-btn locked";
+    if (opened.includes(i)) btn.onclick = () => startGame(i);
+    document.getElementById("menu").appendChild(btn);
+  }
+  document.getElementById("menu").style.display = "block";
+  document.getElementById("game").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("coin").innerText = "Koin: " + coins;
+}
+
+function startGame(lv) {
+  level = lv;
+  answer = levels[lv-1].word.toUpperCase();
+  clue = levels[lv-1].clue;
+  guess = [];
+  wrong = 0;
+  drawStickman(wrong);
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("clueBox").innerText = "Clue: " + clue;
+  updateWord();
+  drawKeyboard();
+}
+
+function updateWord() {
+  let show = "";
+  for (let ch of answer) show += guess.includes(ch) ? ch : "_";
+  document.getElementById("word").innerText = show.split("").join(" ");
+  if (!show.includes("_")) winGame();
+}
+
+function drawKeyboard() {
+  const div = document.getElementById("keyboard");
+  div.innerHTML = "";
+  let keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  for (let ch of keys) {
+    let btn = document.createElement("button");
+    btn.innerText = ch;
+    btn.disabled = guess.includes(ch);
+    btn.onclick = () => handleGuess(ch);
+    div.appendChild(btn);
+  }
+}
+
+function handleGuess(ch) {
+  guess.push(ch);
+  if (answer.includes(ch)) {
+    updateWord();
+  } else {
+    wrong++;
+    drawStickman(wrong);
+    if (wrong >= 6) loseGame();
+  }
+  drawKeyboard();
+}
+
+function winGame() {
+  coins += 10;
+  localStorage.setItem("coins", coins);
+  if (!opened.includes(level + 1) && level < 100) opened.push(level + 1);
+  localStorage.setItem("opened", JSON.stringify(opened));
+  localStorage.setItem("level", level + 1);
+  showResult("🎉 Kamu Menang!", "Jawaban: " + answer);
+}
+
+function loseGame() {
+  showResult("😢 Kamu Kalah!", "Jawaban: " + answer);
+}
+
+function showResult(msg, reveal) {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("resultText").innerText = msg;
+  document.getElementById("answerReveal").innerText = reveal;
+}
+
+function nextLevel() {
+  showMenu();
+}
+
+function goMenu() {
+  showMenu();
+}
+
+function buyHint() {
+  if (coins < 5) return alert("Koin tidak cukup!");
+  for (let ch of answer) {
+    if (!guess.includes(ch)) {
+      guess.push(ch);
+      coins -= 5;
+      localStorage.setItem("coins", coins);
+      updateWord();
+      drawKeyboard();
+      break;
+    }
+  }
+}
+
+showMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hangman 100 Level</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<h1>🎯 Hangman 100 Level</h1>
+<div id="coin">Koin: 0</div>
+
+<div id="menu"></div>
+<div id="game">
+  <div id="clueBox"></div>
+  <div id="word"></div>
+  <div id="drawing"><canvas id="canvas" width="120" height="160"></canvas></div>
+  <div id="keyboard"></div>
+  <button onclick="buyHint()">Beli 1 Huruf (5 Koin)</button>
+</div>
+
+<div id="result">
+  <h2 id="resultText"></h2>
+  <p id="answerReveal"></p>
+  <button onclick="nextLevel()">Lanjut</button>
+  <button onclick="goMenu()">Menu</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
